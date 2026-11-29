@@ -68,7 +68,7 @@ describe('Response', () => {
         expect(res.headers['cache-control']).to.equal('max-age=1, must-revalidate, private');
         expect(res.headers['content-type']).to.equal('text/plain; something=something; charset=ISO-8859-1');
         expect(res.headers['set-cookie']).to.equal(['abc=123', 'sid=YWJjZGVmZzEyMzQ1Ng==; Secure; HttpOnly; SameSite=Strict', 'other=something; Secure; HttpOnly; SameSite=Strict', 'x=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; HttpOnly; SameSite=Strict', 'test=123; Secure; HttpOnly; SameSite=Strict', 'empty=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; HttpOnly; SameSite=Strict; Path=/path', 'always=present; Secure; HttpOnly; SameSite=Strict']);
-        expect(res.headers.vary).to.equal('x-control,accept-encoding');
+        expect(res.headers.vary).to.equal('x-control,cookie,accept-encoding');
         expect(res.headers.combo).to.equal('o-k');
     });
 

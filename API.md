@@ -2864,6 +2864,10 @@ response. Caching can be customized using an object with the following options:
 
 - `otherwise` - a string with the value of the 'Cache-Control' header when caching is disabled.
 
+Responses that send a cookie, or that are generated for a request carrying cookies, are always
+marked as `private` and include a `Vary: cookie` header to prevent shared caches from serving them
+to other users.
+
 The default `Cache-Control: no-cache` header can be disabled by setting `cache` to `false`.
 
 ### <a name="route.options.compression" /> `route.options.compression`

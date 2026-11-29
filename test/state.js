@@ -142,6 +142,21 @@ describe('state', () => {
         expect(res.headers['set-cookie']).to.not.exist();
     });
 
+    it('does not send state cookie on error 500 response', async () => {
+
+        const server = Hapi.server();
+        server.route({
+            path: '/', method: 'GET', handler: (request, h) => {
+
+                h.state('a', 'b');
+                throw new Error('Fail');
+            }
+        });
+        const res = await server.inject('/');
+        expect(res.statusCode).to.equal(500);
+        expect(res.headers['set-cookie']).to.not.exist();
+    });
+
     it('sets cookie value automatically', async () => {
 
         const server = Hapi.server();
@@ -267,6 +282,57 @@ describe('state', () => {
         expect(res.statusCode).to.equal(500);
         expect(res.headers['set-cookie']).to.not.exist();
         expect(called).to.equal(0);
+    });
+
+    it('does not re-evaluate autoValue when marshaling fails', async () => {
+
+        let called = 0;
+        const present = () => {
+
+            ++called;
+            return 'present';
+        };
+
+        const server = Hapi.server({ debug: false });
+        server.state('always', { autoValue: present });
+        server.route({ method: 'GET', path: '/', handler: () => {
+
+            const circular = {};
+            circular.circular = circular;
+            return circular;
+        } });
+
+        const res = await server.inject('/');
+        expect(res.statusCode).to.equal(500);
+        expect(res.headers['set-cookie']).to.not.exist();
+        expect(called).to.equal(1);
+    });
+
+    it('reuses autoValue when a non-500 error needs a new response', async () => {
+
+        let called = 0;
+        const present = () => {
+
+            ++called;
+            return 'present';
+        };
+
+        const server = Hapi.server();
+        server.auth.scheme('custom', () => ({
+            authenticate: (request, h) => h.authenticated({ credentials: {} }),
+            response: () => {
+
+                throw Boom.badRequest();
+            }
+        }));
+        server.auth.strategy('default', 'custom');
+        server.state('always', { autoValue: present });
+        server.route({ method: 'GET', path: '/', options: { auth: 'default' }, handler: () => 'ok' });
+
+        const res = await server.inject('/');
+        expect(res.statusCode).to.equal(400);
+        expect(res.headers['set-cookie']).to.equal(['always=present; Secure; HttpOnly; SameSite=Strict']);
+        expect(called).to.equal(1);
     });
 
     it('sets cookie value with null ttl', async () => {

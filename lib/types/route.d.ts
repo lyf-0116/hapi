@@ -665,6 +665,7 @@ export interface CommonRouteProperties<Refs extends ReqRef = ReqRefDefaults> {
      * * expiresAt - time of day expressed in 24h notation using the 'HH:MM' format, at which point all cache records for the route expire. Cannot be used together with expiresIn.
      * * statuses - an array of HTTP response status code numbers (e.g. 200) which are allowed to include a valid caching directive.
      * * otherwise - a string with the value of the 'Cache-Control' header when caching is disabled.
+     * Responses that send a cookie, or that are generated for a request carrying cookies, are marked as private and include a Vary: cookie header.
      * The default Cache-Control: no-cache header can be disabled by setting cache to false.
      * [See docs](https://github.com/hapijs/hapi/blob/master/API.md#-routeoptionscache)
      */

@@ -57,6 +57,32 @@ describe('Headers', () => {
             await server.stop();
         });
 
+        it('sets private cache-control when sending a state cookie', async () => {
+
+            const server = Hapi.server();
+            server.state('sid', { autoValue: 'abc' });
+            server.route({ method: 'GET', path: '/', options: { handler: () => 'ok', cache: { expiresIn: 120000, privacy: 'public' } } });
+
+            const res1 = await server.inject('/');
+            expect(res1.headers['cache-control']).to.equal('max-age=120, must-revalidate, private');
+            expect(res1.headers.vary).to.equal('cookie');
+
+            const cookie = res1.headers['set-cookie'][0].split(';')[0];
+            const res2 = await server.inject({ url: '/', headers: { cookie } });
+            expect(res2.headers['cache-control']).to.equal('max-age=120, must-revalidate, private');
+            expect(res2.headers.vary).to.equal('cookie');
+        });
+
+        it('sets private cache-control when the request includes a cookie', async () => {
+
+            const server = Hapi.server();
+            server.route({ method: 'GET', path: '/', options: { handler: () => 'ok', cache: { expiresIn: 120000, privacy: 'public' } } });
+
+            const res = await server.inject({ url: '/', headers: { cookie: 'a=b' } });
+            expect(res.headers['cache-control']).to.equal('max-age=120, must-revalidate, private');
+            expect(res.headers.vary).to.equal('cookie');
+        });
+
         it('returns no-cache on error', async () => {
 
             const handler = () => {
