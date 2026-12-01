@@ -415,6 +415,37 @@ describe('handler', () => {
             expect(res.statusCode).to.equal(200);
         });
 
+        it('sets pre failAction to ignore with assign', async () => {
+
+            const server = Hapi.server();
+            server.route({
+                method: 'GET',
+                path: '/',
+                options: {
+                    pre: [
+                        {
+                            assign: 'before',
+                            method: () => {
+
+                                throw Boom.forbidden();
+                            },
+                            failAction: 'ignore'
+                        }
+                    ],
+                    handler: (request) => {
+
+                        expect(request.pre.before).to.equal(request.preResponses.before);
+                        expect(request.pre.before).to.be.an.error();
+                        return 'ok';
+                    }
+                }
+            });
+
+            const res = await server.inject('/');
+            expect(res.statusCode).to.equal(200);
+            expect(res.result).to.equal('ok');
+        });
+
         it('sets pre failAction to log', async () => {
 
             const server = Hapi.server();

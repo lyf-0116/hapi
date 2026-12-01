@@ -625,6 +625,39 @@ describe('Payload', () => {
         expect(res.result).to.equal(null);
     });
 
+    it('skips validation when payload parsing is ignored', async () => {
+
+        let validated = false;
+
+        const server = Hapi.server();
+        server.route({
+            method: 'POST',
+            path: '/',
+            options: {
+                handler: (request) => {
+
+                    expect(request.payload).to.equal(null);
+                    expect(request.orig).to.contain('payload');
+                    expect(request.orig.payload).to.not.exist();
+                    return request.payload;
+                },
+                payload: { failAction: 'ignore' },
+                validate: {
+                    payload: () => {
+
+                        validated = true;
+                        throw Boom.badRequest();
+                    }
+                }
+            }
+        });
+
+        const res = await server.inject({ method: 'POST', url: '/', payload: 'testing123', headers: { 'content-type': 'application/unknown' } });
+        expect(res.statusCode).to.equal(204);
+        expect(res.result).to.equal(null);
+        expect(validated).to.be.false();
+    });
+
     it('returns 200 on octet mime type', async () => {
 
         const server = Hapi.server();

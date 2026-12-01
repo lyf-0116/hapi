@@ -3,6 +3,7 @@
 const Boom = require('@hapi/boom');
 const Code = require('@hapi/code');
 const Hapi = require('..');
+const Joi = require('joi');
 const Lab = require('@hapi/lab');
 
 
@@ -82,6 +83,37 @@ describe('state', () => {
         const res = await server.inject({ method: 'GET', url: '/', headers: { cookie: 'a=x;;' } });
         expect(res.statusCode).to.equal(200);
         expect(res.result).to.equal(0);
+    });
+
+    it('skips validation when state parsing is ignored', async () => {
+
+        const server = Hapi.server({ routes: { state: { failAction: 'ignore' } } });
+        server.validator(Joi);
+        server.route({
+            path: '/',
+            method: 'GET',
+            handler: () => 'ok',
+            options: {
+                validate: {
+                    state: {
+                        a: Joi.string().required()
+                    }
+                }
+            }
+        });
+
+        const res = await server.inject({ method: 'GET', url: '/', headers: { cookie: 'a=x;;' } });
+        expect(res.statusCode).to.equal(200);
+        expect(res.result).to.equal('ok');
+    });
+
+    it('continues on state failAction method', async () => {
+
+        const server = Hapi.server({ routes: { state: { failAction: (request, h) => h.continue } } });
+        server.route({ path: '/', method: 'GET', handler: () => 'ok' });
+        const res = await server.inject({ method: 'GET', url: '/', headers: { cookie: 'a=x;;' } });
+        expect(res.statusCode).to.equal(200);
+        expect(res.result).to.equal('ok');
     });
 
     it('ignores invalid cookie using server.state() (header)', async () => {
