@@ -3499,9 +3499,10 @@ Note that validation is performed in order (i.e. headers, params, query, and pay
 casting is used (e.g. converting a string to a number), the value of inputs not yet validated will
 reflect the raw, unvalidated and unmodified values.
 
-If the validation rules for `headers`, `params`, `query`, and `payload` are defined at both the
-server [`routes`](#server.options.routes) level and at the route level, the individual route
-settings override the routes defaults (the rules are not merged).
+Plain validation rule maps for `headers`, `params`, `query`, and `payload` are merged across the
+server, realm, and route configuration layers by key, with route-level keys taking precedence.
+Compiled Joi schemas, validation functions, arrays, and `true`/`false` rule values replace the
+inherited rule instead of being merged.
 
 #### <a name="route.options.validate.params" /> `route.options.validate.params`
 
